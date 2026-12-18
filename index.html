@@ -1,0 +1,563 @@
+<!DOCTYPE html>  <html lang="id">  
+<head>  
+<meta charset="UTF-8">  
+<meta name="viewport" content="width=device-width,initial-scale=1">  
+<title>Steal an Egg - Neon Pet Calculator</title>  
+<style>  
+:root{--bg:#00cfff;--line:#fff;--cyan:#8ffaff}  
+*{box-sizing:border-box}  
+body{  
+margin:0;min-height:100vh;  
+background:  
+radial-gradient(ellipse at 15% 10%,#fff 0%,transparent 24%),  
+radial-gradient(ellipse at 85% 20%,#00f5ff 0%,transparent 32%),  
+radial-gradient(ellipse at 50% 90%,#008cff 0%,transparent 45%),  
+linear-gradient(135deg,#b8fbff,#21dfff,#008cff,#b4faff);  
+background-attachment:fixed;color:#fff;font-family:Arial;padding:14px  
+}  
+.app{  
+max-width:850px;margin:auto;border:3px solid white;border-radius:25px;  
+padding:18px;  
+background:linear-gradient(145deg,rgba(0,35,75,.97),rgba(0,75,125,.96),rgba(0,25,65,.98));  
+box-shadow:0 0 15px #fff,0 0 35px #00eaff,0 0 75px #00bfff,0 0 120px #00aaff  
+}  
+h1{text-align:center;color:#a9faff;font-size:clamp(24px,5vw,38px);margin:8px 0;text-shadow:0 0 5px #fff,0 0 15px #00eaff,0 0 30px #00cfff}  
+hr{border:0;border-top:2px solid white;margin:22px 0;box-shadow:0 0 10px #00eaff}  
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}  
+button,.pet,.mut{  
+border:2px solid white;background:linear-gradient(145deg,#063b69,#075486);  
+color:white;border-radius:18px;padding:12px;text-align:left;font-size:15px;  
+font-weight:700;cursor:pointer;min-width:0;box-shadow:0 0 9px #00dfff55;transition:.2s  
+}  
+button.active,.pet.active,.mut.active{  
+background:linear-gradient(145deg,#00bfff,#087bba);  
+box-shadow:0 0 10px white,0 0 25px #00eaff;border-color:white  
+}  
+button .small,.pet small{display:block;color:#d7faff;font-size:12px;font-weight:400;margin-top:5px}  
+.pet strong{display:block;margin-bottom:5px}  
+.pet .income{color:#8ffaff;display:block;margin-top:7px;text-shadow:0 0 8px #00eaff}  
+.section-title{font-size:19px;margin:18px 0 12px;font-weight:700;color:#b9faff;text-shadow:0 0 10px #00dfff}  
+.card{border:2px solid white;border-radius:22px;padding:15px;margin:12px 0;background:linear-gradient(145deg,#06345c,#052344);box-shadow:0 0 18px #00cfff66}  
+.field{margin:12px 0}  
+.field label{display:block;font-weight:700;margin:0 0 8px;color:#e5fcff}  
+input{width:100%;padding:14px;border-radius:14px;border:2px solid white;background:#042b50;color:white;font-size:17px;outline:none;box-shadow:0 0 10px #00dfff55}  
+input:focus{border-color:#8ffaff;box-shadow:0 0 15px #00eaff}  
+input::placeholder{color:#a9c9df}  
+.units{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}  
+.unit{padding:11px;border-radius:16px;border:2px solid white;color:white;background:#063b69}  
+.unit:before{content:"";display:inline-block;width:15px;height:15px;border:2px solid white;border-radius:50%;vertical-align:-3px;margin-right:8px}  
+.unit.active:before{background:#8ffaff;box-shadow:inset 0 0 0 3px #087bba}  
+.mutations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}  
+.mut{display:flex;align-items:center;gap:10px;min-height:55px}  
+.mut input{appearance:none;width:20px;height:20px;flex:0 0 20px;padding:0;border:2px solid white;border-radius:50%;background:transparent;margin:0}  
+.mut input:checked{background:#8ffaff;box-shadow:inset 0 0 0 4px #087bba}  
+.result{border:2px solid white;border-radius:20px;padding:16px;background:linear-gradient(145deg,#075080,#032449);box-shadow:0 0 12px #00dfff88,inset 0 0 15px #00cfff22}  
+.result .label{font-size:18px;color:#e9fcff}  
+.big{font-size:34px;color:#9ffaff;font-weight:800;margin:12px 0;overflow-wrap:anywhere;text-shadow:0 0 8px #00eaff,0 0 20px #00cfff}  
+.row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;font-size:17px}  
+.row b{text-align:right;overflow-wrap:anywhere;color:#a9faff}  
+.note{color:#d5faff;font-size:13px;line-height:1.5}  
+.reset{width:100%;text-align:center;font-size:20px;padding:18px;margin-top:12px;background:linear-gradient(90deg,#00aaff,#00eaff,#008cff);box-shadow:0 0 15px #00eaff,0 0 35px #00bfff}  
+.empty{color:#ffdc8a;padding:12px;border:1px dashed #a8bdd8;border-radius:14px}  
+@media(max-width:420px){  
+body{padding:7px}.app{padding:12px}.grid{gap:8px}  
+button,.pet,.mut{padding:10px;font-size:14px}.big{font-size:29px}  
+}  
+</style>  
+</head>  
+<body>  
+<main class="app">  
+<h1>🥚 STEAL AN EGG</h1>  
+<h1>⚡ NEON PET CALCULATOR ⚡</h1>  
+<p style="text-align:center">WHITE OUTLINE • ALL MUTATIONS • PET INDEX</p>  
+<hr>  <div class="section-title">🌍 PILIH BIOME / TELUR</div>  
+<div id="biomes" class="grid"></div>  
+<hr>  <div class="section-title">🐾 PILIH PET</div>  
+<div id="pets" class="grid"></div>  <div class="card">  
+<div class="section-title">💰 BASE INCOME PET</div>  
+<div id="baseIncome" class="big">$1/s</div>  
+<div class="field">  
+<label>Income Pet sendiri / override</label>  
+<input id="petInput" type="number" min="0" placeholder="Masukkan income pet">  
+</div>  
+<div class="field">  
+<label>Satuan Income</label>  
+<div id="petUnits" class="units"></div>  
+</div>  
+<div class="field">  
+<label>⚖️ KG Pet</label>  
+<input id="petKg" type="number" min="0" step="any" placeholder="Masukkan KG pet">  
+</div>  
+<div class="row"><span>Pengali KG</span><b id="kgFactor">0.00x</b></div>  
+</div>  <div class="section-title">🌈 PILIHAN MUTASI PET</div>  
+<div id="petMutations" class="mutations"></div>  
+<div class="result">  
+<div class="label">Income pet setelah KG + mutasi</div>  
+<div id="petAfter" class="big">$1/s</div>  
+<div id="petFactor">Pengali mutasi: 1.00x</div>  
+</div>  <hr>  
+<div class="card">  
+<div class="section-title">➕ INCOME SENDIRI</div>  
+<div class="field">  
+<input id="ownInput" type="number" min="0" placeholder="Masukkan income sendiri">  
+</div>  
+<div class="field">  
+<label>Satuan Income Sendiri</label>  
+<div id="ownUnits" class="units"></div>  
+</div>  
+<div class="field">  
+<label>KG sendiri</label>  
+<input id="ownKg" type="number" min="0" placeholder="Masukkan KG sendiri">  
+</div>  
+</div>  <div class="section-title">✨ PILIHAN MUTASI INCOME SENDIRI</div>  
+<div id="ownMutations" class="mutations"></div>  
+<div class="result">  
+<div class="label">Income sendiri setelah mutasi</div>  
+<div id="ownAfter" class="big">$0/s</div>  
+<div id="ownFactor">Pengali: 1.00x</div>  
+</div>  <hr>  
+<div class="section-title">📊 TOTAL INCOME</div>  
+<div class="card result">  
+<div class="label">TOTAL INCOME / DETIK</div>  
+<div id="total" class="big">$1/s</div>  
+<div class="row"><span>Income pet</span><b id="totalPet">$1</b></div>  
+<div class="row"><span>Income sendiri</span><b id="totalOwn">$0</b></div>  
+<div class="row"><span>Total KG</span><b id="totalKg">8 KG</b></div>  
+<hr>  
+<div class="row"><span>Income per KG</span><b id="perKg">$0.125/kg/s</b></div>  
+</div>  <button class="reset" id="reset">🔄 RESET SEMUANYA</button>
+
+<p class="note">KG yang belum diketahui menggunakan default 1 KG. Rumus KG merupakan estimasi, bukan rumus resmi game. Bonus mutasi dijumlahkan.</p>  
+</main>  <script>  
+const S={K:1e3,M:1e6,B:1e9,T:1e12,Qa:1e15,Qi:1e18};  
+  
+const biomes=[  
+["🌳 Forest",[  
+["🐔 Chicken","Common",1,8],["🐶 Dog","Common",2,25],["🐦 Bird","Uncommon",8,5],  
+["🦉 Burrowing Owl","Rare",35,null],["🦝 Raccoon","Rare",45,null],["🦊 Fox","Epic",180,null],["🐻 Bear","Epic",240,220],["🔥 Brr Brr Patapim","Secret",1800,null]  
+]],  
+["🌊 Lake",[  
+["🐸 Frog","Common",3,3],["🐤 Duckling","Common",4,3],["🐟 Catfish","Uncommon",null,null],["🐢 Turtle","Rare",null,null],["🦢 Swan","Epic",320,22],["🦎 Axolotl","Legendary",2800,28],["🌀 Trulimero Trulicina","Secret",null,null],["🐉 Leviathan","Cosmic",220000,5000]  
+]],  
+["🏜️ Desert",[  
+["🐭 Jerboa","Common",6,2],["🦊 Fennec","Uncommon",18,8],["🐫 Camel","Rare",75,700],["🐍 Snake","Legendary",3600,45],["🦂 Scorpion","Mythic",18500,75],["🐸 Tob Tobi Tob Tob","Secret",null,null],["🕷️ Sand Spider","Secret",null,null],["🦁 Royal Sphinx","Cosmic",280000,4000]  
+]],  
+["🌴 Jungle",[  
+["🐒 Chimpanzee","Rare",90,65],["🦜 Toucan","Rare",110,5],["🐊 Crocodile","Epic",420,400],["🦍 Gorilla","Legendary",4800,190],["🍍 Orangutini Ananassini","Legendary",5500,140],["🕷️ Spider","Mythic",22000,120],["🐅 Tiger","Mythic",28000,260],["🐍 King Snake","Secret",3500000,10000]  
+]],  
+["❄️ Snow",[  
+["🐧 Penguin","Rare",140,16],["🦭 Walrus","Rare",null,null],["🐻‍❄️ Polar Bear","Epic",null,null],["🐅 Sabertooth Tiger","Epic",null,null],["🦣 Mammoth","Legendary",null,null],["👑 King Mammoth","Mythic",null,null],["👹 Yeti","Secret",null,null],["🐉 Ice Dragon","Eternal",65000000,8500]  
+]],  
+["🌋 Volcano",[  
+["🦎 Lava Gecko","Rare",180,14],["🐸 Lava Frog","Uncommon",null,null],["🐂 Flaming Bull","Epic",null,null],["🦎 Lava Iguana","Rare",null,null],["🌶️ Chillin Chilli","Mythic",null,null],["🐕 Cerberus","Secret",null,null],["🔥 Phoenix","Eternal",85000000,2500],["🐉 Lava Dragon","Divine",null,null]  
+]],  
+["🌌 Abyss Ocean",[  
+["🐠 Parrotfish","Rare",220,5],["🐟 Swordfish","Uncommon",null,null],["🦈 Shark","Rare",null,null],["🐋 Orca","Epic",null,null],["🦈 Whale Shark","Legendary",null,null],["🐳 Beluga Whale","Mythic",null,null],["🐙 Kraken","Secret",null,null],["👑 El Maja","Eternal",130000000,90000]  
+]],  
+["🦴 Prehistoric",[  
+["🦤 Dodo","Rare",280,20],["🦅 Pterodactyl","Uncommon",null,null],["🦕 Ankylosaurus","Mythic",120000,2500],["🦖 Triceratops","Epic",null,null],["🦕 Bronto","Legendary",null,null],["🦎 Tralaledon","Mythic",null,null],["🦖 T-Rex","Secret",null,null],["🦈 Mosasaurus","Divine",null,null]  
+]],  
+["⚡ Stormlands",[  
+["🐑 Thunderwool","Epic",1300,null],["🐶 Spark Pug","Legendary",26000,null],["🦒 Volt Giraffe","Mythic",150000,null],["🦏 Stormbreaker Rhino","Cosmic",1700000,null],["🦀 Thundercrab","Cosmic",1900000,null],["🐌 Thundercoil","Secret",32000000,null],["🐺 Stormclaw Wolf","Secret",36000000,null],["🐂 Tempest Bull","Eternal",215000000,null]  
+]],  
+["🌠 Cosmic",[  
+["🐛 Centipede","Rare",null,null],["🦎 Cosmic Gecko","Epic",null,null],["🦍 Cosmic Gorilla","Legendary",null,null],["🐄 La Vacca Saturno Saturnita","Mythic",null,null],["🐉 Cosmic Dragon","Secret",null,null],["💀 Cosmic Skeleton Boss","Eternal",null,null],["🦄 Unicorn","Divine",null,null]  
+]],  
+["🌸 Cherry Blossom",[  
+["🕊️ Crane","Common",null,null],["🦎 Salamander","Uncommon",null,null],["🐼 Red Panda","Rare",null,null],["🐟 Koi","Epic",null,null],["🦉 Snowy Owl","Legendary",null,null],["🦌 Stag","Mythic",null,null],["🐅 Oni Tiger","Secret",null,null],["🦊 Kitsune","Divine",null,null]  
+]],  
+["🏛️ Titan Temple",[  
+["🦀 Crustacia","Common",null,null],["🕷️ Spideron","Uncommon",null,null],["🛡️ Bladehide","Rare",null,null],["🦂 Mantaris","Epic",null,null],["🦏 Rhinotaur","Legendary",null,null],["🦈 Mutant Shark","Mythic",null,null],["🦍 Gorilla King","Secret",null,null],["🔥 Nightflame","Divine",null,null]  
+]],  
+["😇 Angels & Demons",[  
+["🕊️ Light Dove","Legendary",225000,null],["🐑 Winged Lamb","Mythic",1300000,null],["🦋 Sacred Moth","Cosmic",16000000,null],["🦚 Holy Peacock","Cosmic",25000000,null],["🪼 Pure Jellyfish","Secret",225000000,null],["🐎 Centaur","Secret",350000000,null],["🪽 Pegasus","Eternal",1300000000,null],["😇 ArchAngel","Divine",5000000000,null],  
+["🔥 Flame Sprite","Legendary",225000,null],["🐂 Toro","Mythic",1300000,null],["🐕 Demon Hound","Cosmic",25000000,null],["👿 Imp","Cosmic",16000000,null],["🗿 Gargoyle","Secret",225000000,null],["🦷 RazorFang","Secret",350000000,null],["💀 Skeleton Horse","Eternal",1300000000,null],["🌋 World Burner","Divine",5000000000,null]  
+]],  
+["🧚 Enchanted Forest",[  
+["🦎 Prism Gecko","Legendary",400000,null],["🪲 Petal Beetle","Mythic",2000000,null],["🐦 Enchanted Bluejay","Mythic",2500000,null],["🦌 Astral Jackalope","Cosmic",25000000,null],["🐼 Spirit Panda","Cosmic",90000000,null],["🦊 Starry Fox","Secret",750000000,null],["🦁 Celestial Sunlion","Eternal",2000000000,null],["🐋 Royal Skywhale","Divine",8000000000,null]  
+]],  
+["👽 Aliens",[  
+["🐟 Bloomfin","Legendary",550000,null],["👾 Vexlet","Mythic",2000000,null],["🌿 Bloomspire","Mythic",4000000,null],["🧊 Glacigon","Cosmic",50000000,null],["🐲 Redmaw","Cosmic",140000000,null],["🦌 Aurora Stag","Secret",1200000000,null],["🐆 Viridian Prowler","Eternal",3000000000,null],["🦖 Obsidian Rex","Divine",12500000000,null],["🌌 Prismare","Divine",null,null],["🐉 Xenorath (Gabungan)","Divine",null,null]  
+]],  
+["🌊 Tidal Surge",[  
+["🪼 Jellynova","Unknown",null,null],["🐠 Flarefish","Unknown",null,null],["🌊 Tideler","Unknown",null,null],["🦈 Abyssjaw","Unknown",null,null]  
+]],  
+["🧠 Brainrot Egg",[  
+["🪵 Tung Tung Sahur","Rare",100,null],["🐬 Bananita Dolphinita","Epic",400,null],["🐋 Belula Beluga","Mythic",40000,null],["🦜 Mangolini Parrochini","Cosmic",800000,null],["🐊 Bomboclat Crocolat","Secret",20000000,null],["🍓 Strawberry Elephant","Eternal",110000000,null]  
+]],  
+["👾 Monster Egg",[  
+["🦂 Scorpio","Legendary",10000,null],["🐸 Froggo","Mythic",50000,null],["🪱 Crawler","Cosmic",1500000,null],["🐊 Crocodon","Secret",30000000,null],["🐉 Krakenoid","Eternal",500000000,null],["🐲 Dreadscale","Divine",2000000000,null]  
+]],  
+["🤖 Mecha Egg",[  
+["🤖 Mecha Scorpio","Secret",45000000,null],["🤖 Mecha Froggo","Secret",155000000,null],["🤖 Mecha Crawler","Secret",320000000,null],["🤖 Mecha Crocodon","Eternal",680000000,null],["🤖 Mecha Krakenoid","Eternal",1000000000,null],["🤖 Mecha Dreadscale","Divine",4000000000,null]  
+]],  
+["💡 Luminous Egg",[  
+["💡 Spike","Legendary",15000,null],["🪽 Spirit Manta","Mythic",75000,null],["🦈 Abyss Shark","Cosmic",2500000,null],["⚡ Electric Eel","Secret",200000000,null],["🐢 Terra Snapper","Eternal",750000000,null],["🐙 Cthulhu","Divine",3000000000,null]  
+]],  
+["✨ Luminous Reroll Egg",[  
+["✨ Luminous Spike","Secret",350000000,null],["✨ Luminous Spirit Manta","Secret",500000000,null],["✨ Luminous Abyss Shark","Secret",600000000,null],["✨ Luminous Electric Eel","Eternal",1800000000,null],["✨ Luminous Terra Snapper","Eternal",2500000000,null],["✨ Luminous Cthulhu","Divine",6500000000,null]  
+]],  
+["🌀 Rift Eggs",[  
+["👁️ Rift Eye","Legendary",11000,null],["🎣 Void Angler","Legendary",30000,null],["🌑 Voidmaw","Mythic",50000,null],["🪽 Riftwing","Mythic",220000,null],["💎 Shardling","Mythic",450000,null],["🌀 Ventinal","Cosmic",585000,null],["🦑 Dreadclaw","Cosmic",2200000,null],["🐏 Shattered Ram","Cosmic",8000000,null],["👑 Abyss Overlord","Secret",1300000,null],["🐺 Wendigo","Secret",15000000,null],["🦈 Mawbreaker","Secret",60000000,null],["🐉 Shardwing","Secret",145000000,null],["🌍 World Eater","Eternal",500000000,null],["🐲 Shattered Drake","Eternal",800000000,null],["🐍 Void Serpent","Eternal",900000000,null],["🗿 Shattered Colossus","Divine",3500000000,null]  
+]],  
+["🏔️ Tundra",[  
+["🐇 Flurry Hare","Legendary",700000,null],["🦉 Frostwing Owl","Mythic",2500000,null],["🐂 Tundra Ox","Mythic",5000000,null],["🦭 Glacier Walrus","Cosmic",60000000,null],["🫎 Glacier Elk","Cosmic",175000000,null],["🦏 Glacierhorn Rhino","Secret",2000000000,null],["❄️ Frostbite","Eternal",5000000000,null],["👹 The Abominable","Divine",20000000000,null]  
+]],  
+["🎄 Nutcracker Kingdom",[  
+["🧙 Flurry Gnome","Epic",1400,null],["🐕 Captain Wags","Legendary",30000,null],["🐭 Prince Squeak","Mythic",175000,null],["🏮 Frostwick Lantern","Cosmic",2250000,null],["🥁 Nutcracker Conductor","Secret",55000000,null],["🎖️ General Nutcracker","Eternal",300000000,null]  
+]],  
+["🍭 Candycane Forest",[  
+["🍪 Gingerbread Bella","Legendary",80000,null],["🍬 Sir Peppermint","Mythic",500000,null],["🐰 Hollyhare","Cosmic",9000000,null],["👻 Chimney Spirit","Cosmic",14000000,null],["🦷 Canefang","Secret",175000000,null],["🦌 Frosthorn Beast","Eternal",800000000,null]  
+]],  
+["🎅 Christmas Village",[  
+["🐞 Jinglebug","Legendary",250000,null],["🎁 Bowbox","Mythic",1400000,null],["👨‍🍳 Chef Crumble","Cosmic",30000000,null],["🪼 Borealis Jellyfish","Secret",900000000,null],["🐢 Pinecrest Turtle","Eternal",4000000000,null],["❄️ Fractal Frost","Divine",16000000000,null]  
+]],  
+["🎃 Halloween / Event",[  
+["🎃 Zombified Pumpkin Fiend","Secret",800000000,null],  
+["🧛 Zombified Night Fang","Secret",1100000000,null],  
+["🐻 Zombified Tombstone Bear","Secret",1400000000,null],  
+["🐕 Zombified Grave Cerberus","Eternal",4000000000,null],  
+["🐉 Zombified Phantom Dragon","Eternal",6000000000,null],  
+["💀 Zombified Bone Emperor","Divine",14000000000,null]  
+]]  
+];  
+  
+biomes.push(["🎄 Update 17 – Pet Tambahan",[  
+["❄️ Frosted Sovereign","Divine",27000000000,null],  
+["🤖 Titan Zero","Divine",20000000000,null],  
+["🦝 Strange Raccoon","Eternal",7500000000,null],  
+["🦖 Acid Raptor","Eternal",4000000000,null],  
+["🌳 Tree Spirit","Eternal",4000000000,null],  
+["🤖 Project Nemesis","Eternal",3000000000,null],  
+["🦎 Photon Gecko","Secret",900000000,null],  
+["🎀 Wicked Tinsel","Secret",550000000,null],  
+["🦆 Volt Platypus","Secret",450000000,null],  
+["🌌 Vespera","Secret",300000000,null],  
+["🐞 Musical Ladybug","Secret",null,null],  
+["🦀 Shroom Crab","Cosmic",2500000,null],  
+["🦝 Executive Raccoon","Legendary",3500000,null],  
+["⛄ Mr. Snowball","Cosmic",3000000,null],  
+["🛹 Sludeskipper","Mythic",100000,null],  
+["🌙 Nightglide","Legendary",75000,null],  
+["🍬 Gingerman","Legendary",25000,null],  
+["🎁 Elfin Menace","Cosmic",7500000,null],  
+["💀 Dreadcracker","Cosmic",20000000,null],  
+["🦅 Stormbeak","Cosmic",15000000,null],  
+["🦊 Mindtail Fox","Cosmic",12500000,null],  
+["🎁 Gift Trap","Mythic",125000,null]  
+]]);  
+  
+biomes.push(  
+["🎃 Halloween Dimension",[  
+["🎃 Voidseer Pumpkin","Divine",14000000000,null],  
+["💀 Bone Emperor","Divine",7500000000,null],  
+["🦍 Gorillastein","Eternal",3500000000,null],  
+["🎃 Pumpkin Brute","Eternal",3500000000,null],  
+["👻 Soul Phantom","Eternal",2500000000,null],  
+["🐚 Shelltide Voyager","Eternal",1600000000,null],  
+["🐉 Phantom Dragon","Eternal",1500000000,null],  
+["🐺 Werewolf","Secret",1300000000,null],  
+["🌺 BloodBloom","Secret",450000000,null],  
+["⚰️ Grave Cerberus","Secret",450000000,null],  
+["🎃 Pumpkin Golem","Secret",350000000,null],  
+["👻 Ghost Reaper","Eternal",300000000,null],  
+["🪦 Graveyard Brute","Secret",75000000,null],  
+["🎃 Hexed Pumpkin","Cosmic",150000000,null],  
+["🦂 Haunted Scorpio","Cosmic",30000000,null],  
+["🧵 Patchwork Imp","Cosmic",20000000,null],  
+["🐻 Tombstone Bear","Cosmic",6000000,null],  
+["🐦 Crowshade","Mythic",4500000,null],  
+["🌾 Scarecrow","Cosmic",3000000,null],  
+["⚔️ Spirit Knight","Cosmic",3000000,null],  
+["🍄 Toadstool","Mythic",1600000,null]  
+]],  
+["🦴 Skeletal Egg",[  
+["🐯 Skeletal Sabertooth","Divine",9000000000,null],  
+["🦕 Skeletal Gigantus","Eternal",4000000000,null],  
+["🐟 Skeletal Dunkleosteus","Eternal",2500000000,null],  
+["🦥 Skeletal Giant Sloth","Secret",900000000,null],  
+["🦤 Skeletal Terrorbird","Secret",750000000,null],  
+["🦏 Skeletal Glyptodon","Secret",550000000,null],  
+["🐟 Dunkleosteus","Secret",300000000,null],  
+["🦕 Gigantus","Eternal",1000000000,null],  
+["🦥 Giant Sloth","Cosmic",4000000,null]  
+]],  
+["🧪 Special Eggs & Lab",[  
+["🤖 Mecha Scrambler","Divine",7500000000,null],  
+["🧬 Pink Dragon Experiment 010","Eternal",2500000000,null],  
+["👹 Dreadstinger","Eternal",2000000000,null],  
+["🦀 Eyeball Crab","Secret",825000000,null],  
+["🐔 Three Headed Chicken","Cosmic",165000000,null],  
+["🐢 Stacked Turtle","Cosmic",12000000,null],  
+["🦎 Nuceodile","Secret",500000000,null],  
+["🐗 Hazardhog","Eternal",500000000,null],  
+["🦜 Toucax","Cosmic",30000000,null],  
+["🦝 Radcoon","Cosmic",2200000,null],  
+["🦈 Sharkodile","Secret",350000000,null],  
+["🕷️ Spiderpig","Cosmic",25000000,null],  
+["🐸 Frogfly","Mythic",1250000,null]  
+]],  
+["🎉 Event & Special Pets",[  
+["🐉 Archdemon Dragon","Eternal",1250000000,null],  
+["🤖 Mecha Chompa","Secret",600000000,null],  
+["🐉 Ember Dragon","Secret",600000000,null],  
+["🐊 Toxic Crocodile","Secret",600000000,null],  
+["🧪 Experiment 001","Secret",285000000,null],  
+["🐆 Race Cheetah","Secret",250000000,null],  
+["🐉 Void Dragon","Eternal",120000000,null],  
+["🦖 Drilla","Cosmic",100000000,null],  
+["🐉 Scorched Dragon","Secret",35000000,null],  
+["🐲 Shadow Dragon","Mythic",25000000,null],  
+["🐌 Citadel Snail 007","Mythic",12500000,null],  
+["🐉 Baby Aurora Dragon","Legendary",5000000,null],  
+["🐕 Hellhound","Cosmic",1800000,null],  
+["🦔 Toxic Hedgehog","Secret",1750000,null],  
+["🔢 67","Secret",1550000,null]  
+]]  
+);  
+  
+// DATABASE INCOME PET TAMBAHAN  
+const incomeUpdates={  
+"Catfish":12,  
+"Turtle":60,  
+"Trulimero Trulicina":260,  
+"Tob Tobi Tob Tob":325,  
+"Sand Spider":16000,  
+"Walrus":600,  
+"Polar Bear":7000,  
+"Sabertooth Tiger":25000,  
+"Mammoth":100000,  
+"King Mammoth":500000,  
+"Yeti":5000000,  
+"Lava Frog":850,  
+"Flaming Bull":9500,  
+"Lava Iguana":11000,  
+"Cerberus":8000000,  
+"Lava Dragon":100000000,  
+"Swordfish":1100,  
+"Shark":15000,  
+"Orca":80000,  
+"Whale Shark":700000,  
+"Beluga Whale":850000,  
+"Kraken":15000000,  
+"Pterodactyl":22000,  
+"Triceratops":1200000,  
+"Bronto":1500000,  
+"Tralaledon":32000000,  
+"T-Rex":25000000,  
+"Mosasaurus":180000000,  
+"Centipede":1500,  
+"Cosmic Gecko":30000,  
+"Cosmic Gorilla":180000,  
+"La Vacca Saturno Saturnita":2200000,  
+"Cosmic Dragon":60000000,  
+"Cosmic Skeleton Boss":45000000,  
+"Unicorn":1000000000,  
+"Crane":4000,  
+"Salamander":74000,  
+"Red Panda":450000,  
+"Koi":12000000,  
+"Snowy Owl":7500000,  
+"Stag":145000000,  
+"Oni Tiger":600000000,  
+"Kitsune":1800000000,  
+"Crustacia":130000,  
+"Spideron":95000,  
+"Bladehide":750000,  
+"Mantaris":11000000,  
+"Rhinotaur":17500000,  
+"Mutant Shark":215000000,  
+"Gorilla King":880000000,  
+"Nightflame":3000000000,  
+"Toro":1250000,  
+"Prism Gecko":350000,  
+"Petal Beetle":1200000,  
+"Astral Jackalope":30000000,  
+"Thundercoil":42000000,  
+"Electric Eel":200000000,  
+"Luminous Electric Eel":1750000000  
+};  
+  
+// Menghapus emoji untuk mencocokkan nama pet.  
+function cleanPetName(name){  
+return name.replace(/^[^\p{L}\p{N}]+/u,"").trim();  
+}  
+  
+// Isi income hanya jika sebelumnya null.  
+for(const group of biomes){  
+for(const pet of group[1]){  
+const name=cleanPetName(pet[0]);  
+if(pet[2]===null && Object.prototype.hasOwnProperty.call(incomeUpdates,name)){  
+pet[2]=incomeUpdates[name];  
+}  
+}  
+}  
+  
+const muts=[  
+["🌈 Rainbow",3.5],["🌌 Aurora",3.2],["❄️ Frostbite",3],  
+["🍬 Candy Cane",3],["🦠 Parasite",3],["🍁 Maple",2.9],  
+["🧊 Arctic",2.8],["⚡ Thunderous",2.75],["👻 Spectral",2.75],  
+["🚀 Nitro",2.75],["✨ Enchanted",2.75],["🥚 Scrambled",2.75],  
+["💎 Fractured",2.75],["🚫 Blacklisted",2.5],["🌑 Dark Matter",2.5],  
+["🛸 Abducted",2.5],["🎵 Musical",2.5],["🥇 Golden",2.5],  
+["🌸 Spirit Bloom",2.5],["🌺 Bloom",1.25],["🥈 Silver",1.2]  
+];  
+  
+let biome=0,petIndex=0,petUnit="K",ownUnit="K";  
+let petSelected=new Set(),ownSelected=new Set();  
+const $=id=>document.getElementById(id);  
+  
+  
+function kgMultiplier(kg){  
+  if(kg<=0)return 0;  
+  return 0.8*Math.pow(  
+    kg/100,  
+    Math.log(250)/Math.log(1000000)  
+  );  
+}  
+  
+  
+function rawFmt(n){  
+if(!Number.isFinite(n)||n===0)return "$0";  
+const units=[  
+["Qi",1e18],["Qa",1e15],["T",1e12],  
+["B",1e9],["M",1e6],["K",1e3]  
+];  
+for(const [unit,value] of units){  
+if(Math.abs(n)>=value){  
+return "$"+(n/value).toLocaleString("en-US",{maximumFractionDigits:4})+unit;  
+}  
+}  
+return "$"+n.toLocaleString("en-US",{maximumFractionDigits:4});  
+}  
+  
+function factor(set){  
+let f=1;  
+for(const i of set)f+=muts[i][1]-1;  
+return f;  
+}  
+  
+function renderUnits(id,key){  
+const current=key==="pet"?petUnit:ownUnit;  
+$(id).innerHTML=Object.keys(S).map(u=>  
+`<button type="button" class="unit ${current===u?'active':''}" data-u="${u}">${u}</button>`  
+).join("");  
+  
+$(id).querySelectorAll("button").forEach(b=>b.onclick=()=>{  
+if(key==="pet")petUnit=b.dataset.u;  
+else ownUnit=b.dataset.u;  
+renderAll();  
+});  
+}  
+  
+function renderBiomes(){  
+$("biomes").innerHTML=biomes.map((b,i)=>  
+`<button type="button" class="${biome===i?'active':''}" data-i="${i}">  
+${b[0]}<span class="small">${b[1].length} PET</span>  
+</button>`  
+).join("");  
+  
+$("biomes").querySelectorAll("button").forEach(b=>b.onclick=()=>{  
+biome=Number(b.dataset.i);  
+petIndex=0;  
+$("petInput").value="";  
+$("petKg").value=biomes[biome][1][0]?.[3]??1;  
+renderAll();  
+});  
+}  
+  
+function renderPets(){  
+const ps=biomes[biome][1];  
+  
+$("pets").innerHTML=ps.length?ps.map((p,i)=>  
+`<button type="button" class="pet ${i===petIndex?'active':''}" data-i="${i}">  
+<strong>${p[0]}</strong>  
+<small>${p[1]}</small>  
+<span class="income">${p[2]===null?"Income belum diketahui":rawFmt(p[2])+"/s"}</span>  
+</button>`  
+).join(""):'<div class="empty">Belum ada data pet.</div>';  
+  
+$("pets").querySelectorAll("button").forEach(b=>b.onclick=()=>{  
+petIndex=Number(b.dataset.i);  
+$("petInput").value="";  
+$("petKg").value=ps[petIndex][3]??1;  
+renderAll();  
+});  
+}  
+  
+function renderMuts(id,set){  
+$(id).innerHTML=muts.map((m,i)=>  
+`<label class="mut ${set.has(i)?'active':''}">  
+<input type="checkbox" data-i="${i}" ${set.has(i)?'checked':''}>  
+<span>${m[0]} <small>×${m[1]}</small></span>  
+</label>`  
+).join("");  
+  
+$(id).querySelectorAll("input").forEach(c=>c.onchange=()=>{  
+c.checked?set.add(Number(c.dataset.i)):set.delete(Number(c.dataset.i));  
+renderAll();  
+});  
+}  
+  
+function renderAll(){  
+renderBiomes();  
+renderPets();  
+renderMuts("petMutations",petSelected);  
+renderMuts("ownMutations",ownSelected);  
+renderUnits("petUnits","pet");  
+renderUnits("ownUnits","own");  
+  
+const p=biomes[biome][1][petIndex];  
+const base=p?.[2]??0;  
+  
+const petInput=$("petInput").value;  
+const ownInput=$("ownInput").value;  
+  
+const petRaw=petInput===""?base:(Number(petInput)||0)*S[petUnit];  
+const ownRaw=(Number(ownInput)||0)*S[ownUnit];  
+  
+const petKg=$("petKg").value===""?(p?.[3]??1):Math.max(0,Number($("petKg").value)||0);  
+const ownKg=Math.max(0,Number($("ownKg").value)||0);  
+  
+const kgFactor=kgMultiplier(petKg);  
+const pf=factor(petSelected);  
+const of=factor(ownSelected);  
+  
+const pa=petRaw*kgFactor*pf;  
+const oa=ownRaw*of;  
+  
+const total=pa+oa;  
+const kg=petKg+ownKg;  
+  
+$("baseIncome").textContent=base?rawFmt(base)+"/s":"Belum ada data income";  
+$("kgFactor").textContent=kgFactor.toFixed(4)+"x";  
+$("petAfter").textContent=rawFmt(pa)+"/s";  
+$("petFactor").textContent="Pengali KG: "+kgFactor.toFixed(2)+"x | Mutasi: "+pf.toFixed(2)+"x";  
+$("ownAfter").textContent=rawFmt(oa)+"/s";  
+$("ownFactor").textContent="Pengali: "+of.toFixed(2)+"x";  
+$("total").textContent=rawFmt(total)+"/s";  
+$("totalPet").textContent=rawFmt(pa);  
+$("totalOwn").textContent=rawFmt(oa);  
+$("totalKg").textContent=kg.toLocaleString("en-US")+" KG";  
+$("perKg").textContent=kg>0?rawFmt(total/kg)+"/kg/s":"Masukkan KG";  
+}  
+  
+["petInput","petKg","ownInput","ownKg"].forEach(id=>  
+$(id).addEventListener("input",renderAll)  
+);  
+  
+$("reset").onclick=()=>{  
+biome=0;  
+petIndex=0;  
+petUnit=ownUnit="K";  
+petSelected.clear();  
+ownSelected.clear();  
+["petInput","ownInput","ownKg"].forEach(id=>$(id).value="");  
+$("petKg").value=8;  
+renderAll();  
+};  
+  
+renderAll();  
+</script>  </body>  
+</html>  
+OWNER 👑 = rafa
